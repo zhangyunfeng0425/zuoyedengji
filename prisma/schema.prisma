@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Teacher {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions     Session[]
+  classes      Class[]
+  assignments  Assignment[]
+  records      AssignmentRecord[]
+
+  @@map("teachers")
+}
+
+model Session {
+  id        String   @id
+  teacherId Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Class {
+  id          Int       @id @default(autoincrement())
+  teacherId   Int
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  teacher     Teacher            @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  students    Student[]
+  assignments Assignment[]
+  records     AssignmentRecord[]
+
+  @@map("classes")
+}
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  classId   Int
+  studentNo String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  class   Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
+  records AssignmentRecord[]
+
+  @@unique([classId, studentNo])
+  @@map("students")
+}
+
+model Assignment {
+  id           Int       @id @default(autoincrement())
+  classId      Int
+  teacherId    Int
+  title        String
+  description  String?
+  assignedDate DateTime
+  dueDate      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  class   Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher Teacher            @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  records AssignmentRecord[]
+
+  @@map("assignments")
+}
+
+model AssignmentRecord {
+  id           Int       @id @default(autoincrement())
+  assignmentId Int
+  studentId    Int
+  classId      Int
+  teacherId    Int
+  status       String    @default("not_revised")
+  note         String?
+  checkedAt    DateTime?
+  version      Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class      Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher    Teacher    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@map("assignment_records")
+}

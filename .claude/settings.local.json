@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:3004/api/classes/1/assignments/1/records -b cookies.txt)",
+      "Bash(tar -czf /tmp/zuoyedengji-deploy2.tar.gz --exclude=node_modules --exclude=.next --exclude=.git .)",
+      "Read(//tmp/**)"
+    ]
+  }
+}
